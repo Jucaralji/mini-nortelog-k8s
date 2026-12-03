@@ -1,0 +1,15 @@
+# Credenciales reales: nunca se suben
+.env
+
+# Plantilla con valores de ejemplo: sí se sube
+!.env.example
+
+# Kubeconfigs: contienen certificados de administrador del clúster
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+
+# Ficheros temporales
+*.tmp
+*.log
+.DS_Store
