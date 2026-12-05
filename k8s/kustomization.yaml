@@ -4,5 +4,6 @@ resources:
   - namespace.yaml
   - web
   - envios
+  - postgres
   - ingress.yaml
 
