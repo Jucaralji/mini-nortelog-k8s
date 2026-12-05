@@ -1,0 +1,63 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-content
+  namespace: mini-nortelog
+  labels:
+    app: web
+    part-of: mini-nortelog
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>NorteLog — Logística del norte</title>
+      <style>
+        :root { --azul: #0b3d5c; --cian: #12a4b8; --gris: #f4f6f8; }
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+               color: #1f2933; background: var(--gris); }
+        header { background: var(--azul); color: #fff; padding: 3rem 1.5rem; text-align: center; }
+        header h1 { margin: 0; font-size: 2.6rem; letter-spacing: .04em; }
+        header p { margin: .6rem 0 0; opacity: .85; }
+        main { max-width: 720px; margin: -2rem auto 3rem; padding: 0 1.5rem; }
+        .card { background: #fff; border-radius: 12px; padding: 2rem;
+                box-shadow: 0 10px 30px rgba(11,61,92,.12); }
+        .badge { display: inline-block; background: var(--cian); color: #fff;
+                 border-radius: 999px; padding: .25rem .8rem; font-size: .8rem;
+                 font-weight: 600; letter-spacing: .03em; }
+        ul { line-height: 1.9; padding-left: 1.2rem; }
+        footer { text-align: center; color: #6b7785; font-size: .85rem; padding: 0 1.5rem 2rem; }
+        code { background: #eef2f5; padding: .1rem .35rem; border-radius: 4px; }
+      </style>
+    </head>
+    <body>
+      <header>
+        <h1>NorteLog</h1>
+        <p>Logística ágil para el norte de España</p>
+      </header>
+      <main>
+        <div class="card">
+          <span class="badge">Servicio en línea</span>
+          <h2>Bienvenido a NorteLog</h2>
+          <p>Esta página la sirve nginx desde un <strong>ConfigMap</strong> de Kubernetes,
+             dentro del clúster <code>mini-nortelog</code>.</p>
+          <ul>
+            <li><strong>Empresa:</strong> NorteLog</li>
+            <li><strong>Autor:</strong> Juan Carlos Álvarez Jiménez</li>
+            <li><strong>Fecha de despliegue:</strong> 3 de diciembre de 2026</li>
+            <li><strong>Fecha actual:</strong> <span id="fecha">—</span></li>
+          </ul>
+        </div>
+      </main>
+      <footer>
+        Proyecto formativo · Empresa ficticia · Kubernetes + k3d + Traefik
+      </footer>
+      <script>
+        document.getElementById('fecha').textContent =
+          new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+      </script>
+    </body>
+    </html>
