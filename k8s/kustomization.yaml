@@ -6,4 +6,4 @@ resources:
   - envios
   - postgres
   - ingress.yaml
-
+  - adminer
