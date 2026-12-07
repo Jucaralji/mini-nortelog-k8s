@@ -69,7 +69,9 @@ jobs:
         run: make deploy
 
       - name: Esperar a Traefik
-        run: kubectl wait --for=condition=Available deployment/traefik -n kube-system --timeout=120s
+        run: |
+          kubectl wait --for=condition=complete job/helm-install-traefik -n kube-system --timeout=180s
+          kubectl wait --for=condition=Available deployment/traefik -n kube-system --timeout=180s
 
       - name: Comprobar las 3 URLs
         run: make test
