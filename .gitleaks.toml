@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valores de ejemplo del fichero .env.example, no son credenciales reales"
+paths = [
+  '''\.env\.example$''',
+]

@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  validar:
+    name: Validar manifiestos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: yamllint
+        run: |
+          python3 -m pip install --quiet yamllint
+          yamllint --version
+          yamllint .
+
+      - name: kubeconform
+        run: |
+          curl -sSLo kubeconform.tar.gz \
+            https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz
+          tar -xzf kubeconform.tar.gz kubeconform
+          ./kubeconform -strict -summary -kubernetes-version 1.31.0 \
+            -ignore-filename-pattern 'kustomization\.yaml' k8s/
+
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  desplegar:
+    name: Desplegar en k3d
+    needs: validar
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar k3d
+        run: curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+
+      - name: Instalar kubectl
+        run: |
+          curl -sSLO "https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
+          chmod +x kubectl
+          sudo mv kubectl /usr/local/bin/kubectl
+
+      - name: Crear el clúster
+        run: k3d cluster create --config k3d/cluster.yaml
+
+      - name: Crear el Secret
+        run: |
+          cp .env.example .env
+          make secret
+
+      - name: Desplegar y esperar
+        run: make deploy
+
+      - name: Esperar a Traefik
+        run: |
+          kubectl wait --for=condition=complete job/helm-install-traefik -n kube-system --timeout=180s
+          kubectl wait --for=condition=Available deployment/traefik -n kube-system --timeout=180s
+
+      - name: Comprobar las 3 URLs
+        run: make test
+
+      - name: Borrar el clúster
+        if: always()
+        run: k3d cluster delete mini-nortelog

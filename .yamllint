@@ -1,0 +1,14 @@
+extends: default
+
+rules:
+  line-length:
+    max: 140
+  truthy:
+    allowed-values: ['true', 'false']
+    check-keys: false
+  comments-indentation: disable
+  document-start: disable
+  braces:
+    max-spaces-inside: 1
+  brackets:
+    max-spaces-inside: 1
