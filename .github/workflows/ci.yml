@@ -68,6 +68,9 @@ jobs:
       - name: Desplegar y esperar
         run: make deploy
 
+      - name: Esperar a Traefik
+        run: kubectl wait --for=condition=Available deployment/traefik -n kube-system --timeout=120s
+
       - name: Comprobar las 3 URLs
         run: make test
 
